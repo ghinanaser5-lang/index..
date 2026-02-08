@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Step & Health Tracker</title>
+<style>
+body { font-family: Arial, sans-serif; background: #e0f7fa; margin:0; padding:0; }
+.container { max-width:500px; margin: 30px auto; background: #ffffffcc; padding:20px; border-radius:10px; text-align:center; }
+input, select, button { width:100%; padding:10px; margin-top:10px; border-radius:5px; border:1px solid #ccc; }
+button { background:#2c7be5; color:white; border:none; cursor:pointer; }
+button:hover { background:#1a5cb0; }
+.tipBox { background:#ffffff55; padding:5px; border-radius:5px; margin-top:3px; font-size:14px; color:#333; }
+#result, #tips { margin-top:15px; font-weight:bold; }
+#diseaseBox { margin-top:10px; display:none; }
+a.buttonLink { background:#2c7be5; color:white; padding:10px 20px; border-radius:5px; text-decoration:none; display:inline-block; margin-top:10px; }
+a.buttonLink:hover { background:#1a5cb0; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2 id="title">Step & Health Tracker</h2>
+
+<label for="language">Language / اللغة</label>
+<select id="language">
+  <option value="en">English</option>
+  <option value="ar">العربية</option>
+</select>
+
+<label for="age">Age / العمر</label>
+<input type="number" id="age" placeholder="Enter your age / أدخل عمرك">
+<div class="tipBox" id="ageTip"></div>
+
+<label for="steps">Steps / عدد الخطوات</label>
+<input type="number" id="steps" placeholder="Enter steps / أدخل عدد الخطوات">
+
+<label for="distance">or Distance (meters) / أو المسافة بالمتر</label>
+<input type="number" id="distance" placeholder="Enter meters / أدخل المسافة بالمتر">
+<div class="tipBox" id="walkTip"></div>
+
+<label for="water">Water intake (ml) / شرب الماء (مل)</label>
+<input type="number" id="water" placeholder="Enter ml of water / أدخل كمية الماء">
+<div class="tipBox" id="waterTip"></div>
+
+<label for="sleep">Sleep hours / ساعات النوم</label>
+<input type="number" id="sleep" placeholder="Enter hours slept / أدخل عدد ساعات النوم">
+<div class="tipBox" id="sleepTip"></div>
+
+<label for="health">Do you have a health condition? / هل لديك مرض؟</label>
+<select id="health">
+  <option value="no" selected>No / لا</option>
+  <option value="yes">Yes / نعم</option>
+</select>
+
+<div id="diseaseBox">
+  <label>Select your condition / اختر مرضك</label>
+  <select id="disease">
+    <option value="diabetes" selected>Diabetes / السكري</option>
+    <option value="hypertension">Hypertension / ضغط الدم</option>
+    <option value="heart">Heart Disease / أمراض القلب</option>
+    <option value="asthma">Asthma / الربو</option>
+    <option value="obesity">Obesity / السمنة</option>
+    <option value="arthritis">Arthritis / التهاب المفاصل</option>
+    <option value="kidney">Kidney Disease / أمراض الكلى</option>
+  </select>
+</div>
+
+<button onclick="calculate()">Calculate / احسب</button>
+
+<div id="result"></div>
+<div id="tips"></div>
+
+<hr>
+<!-- رابط تحميل موقع Pacer الرسمي -->
+<div>
+  <p id="downloadText">Download a reliable step tracker / حمّل تطبيق عداد خطوات:</p>
+  <a href="https://www.mypacer.com/" target="_blank" class="buttonLink">
+    Visit Pacer Official Site
+  </a>
+</div>
+
+<hr>
+<div id="about">
+<strong>About / فكرة الموقع:</strong>
+<p>This website helps users track daily activity, water intake, sleep, and gives personalized health advice. / هذا الموقع يساعد المستخدمين على متابعة النشاط اليومي، شرب الماء، والنوم، ويقدم نصائح صحية مخصصة.</p>
+</div>
+</div>
+
+<script>
+const ageInput = document.getElementById("age");
+const walkTipDiv = document.getElementById("walkTip");
+const waterTipDiv = document.getElementById("waterTip");
+const sleepTipDiv = document.getElementById("sleepTip");
+const ageTip = document.getElementById("ageTip");
+const stepsInput = document.getElementById("steps");
+const distanceInput = document.getElementById("distance");
+const healthSelect = document.getElementById("health");
+const diseaseBox = document.getElementById("diseaseBox");
+const diseaseSelect = document.getElementById("disease");
+const languageSelect = document.getElementById("language");
+const resultDiv = document.getElementById("result");
+const tipsDiv = document.getElementById("tips");
+
+// Show/hide disease box
+healthSelect.addEventListener("change", ()=>{
+  if(healthSelect.value==="yes") diseaseBox.style.display="block";
+  else diseaseBox.style.display="none";
+});
+
+// Update age-based tips
+function updateTips(){
+  const lang = languageSelect.value;
+  const age = parseInt(ageInput.value) || 0;
+  let targetWalk=0, targetWater=0, targetSleep=0;
+
+  if(age<10){ targetWalk=1500; targetWater=1000; targetSleep=9;}
+  else if(age<=14){ targetWalk=2000; targetWater=1200; targetSleep=8.5;}
+  else if(age<=17){ targetWalk=2500; targetWater=1500; targetSleep=8;}
+  else if(age<=39){ targetWalk=3000; targetWater=1600; targetSleep=7.5;}
+  else if(age<=59){ targetWalk=2500; targetWater=1500; targetSleep=7;}
+  else{ targetWalk=2000; targetWater=1400; targetSleep=7;}
+
+  if(lang==="en"){
+    ageTip.innerText = `Recommended for your age: Walk ${targetWalk} m, Water ${targetWater} ml, Sleep ~${targetSleep} hrs.`;
+    walkTipDiv.innerText = `Target: ~${targetWalk} m`;
+    waterTipDiv.innerText = `Target: ~${targetWater} ml`;
+    sleepTipDiv.innerText = `Target: ~${targetSleep} hrs`;
+  } else {
+    ageTip.innerText = `المناسب لعمر: المشي ${targetWalk} م، الماء ${targetWater} مل، النوم ~${targetSleep} ساعة.`;
+    walkTipDiv.innerText = `المستهدف: ~${targetWalk} م`;
+    waterTipDiv.innerText = `المستهدف: ~${targetWater} مل`;
+    sleepTipDiv.innerText = `المستهدف: ~${targetSleep} ساعة`;
+  }
+}
+
+// Initial tips
+updateTips();
+ageInput.addEventListener("input", updateTips);
+languageSelect.addEventListener("change", updateTips);
+
+function calculate(){
+  const lang = languageSelect.value;
+  const age = parseInt(ageInput.value);
+  const steps = parseInt(stepsInput.value) || 0;
+  const distance = parseInt(distanceInput.value) || 0;
+  const water = parseInt(document.getElementById("water").value) || 0;
+  const sleep = parseFloat(document.getElementById("sleep").value) || 0;
+
+  let targetWalk=0, targetWater=0, targetSleep=0;
+  if(age<10){ targetWalk=1500; targetWater=1000; targetSleep=9;}
+  else if(age<=14){ targetWalk=2000; targetWater=1200; targetSleep=8.5;}
+  else if(age<=17){ targetWalk=2500; targetWater=1500; targetSleep=8;}
+  else if(age<=39){ targetWalk=3000; targetWater=1600; targetSleep=7.5;}
+  else if(age<=59){ targetWalk=2500; targetWater=1500; targetSleep=7;}
+  else{ targetWalk=2000; targetWater=1400; targetSleep=7;}
+
+  let totalSteps = steps;
+  if(distance>0) totalSteps = Math.round(distance / 0.75);
+
+  const walkPerc = Math.min(100, (totalSteps/targetWalk)*100);
+  const waterPerc = Math.min(100, (water/targetWater)*100);
+  const sleepPerc = Math.min(100, (sleep/targetSleep)*100);
+
+  const totalPerc = ((walkPerc*0.5)+(waterPerc*0.3)+(sleepPerc*0.2)).toFixed(1);
+
+  let status = "";
+  if(totalPerc<50) status = lang==="en"?"Weak":"ضعيف";
+  else if(totalPerc<80) status = lang==="en"?"Good":"جيد";
+  else status = lang==="en"?"Excellent":"ممتاز";
+
+  resultDiv.innerText = lang==="en"? `Health Score: ${totalPerc}% - ${status}` : `مؤشر الصحة: ${totalPerc}% - ${status}`;
+
+  // Advice
+  let adv = [];
+  if(totalSteps<targetWalk) adv.push(lang==="en"?`Try to walk around ${targetWalk} meters.`:`حاول المشي حوالي ${targetWalk} متر.`);
+  if(water<targetWater) adv.push(lang==="en"?`Drink approximately ${targetWater} ml of water.`:`اشرب حوالي ${targetWater} مل ماء.`);
+  if(sleep<targetSleep) adv.push(lang==="en"?`Aim for around ${targetSleep} hours of sleep.`:`حاول النوم حوالي ${targetSleep} ساعة.`);
+
+  // Disease advice
+  if(healthSelect.value==="yes"){
+    const disease = diseaseSelect.value;
+    if(lang==="en"){
+      if(disease==="diabetes") adv.push("Follow your diabetes plan and monitor sugar levels.");
+      else if(disease==="hypertension") adv.push("Monitor your blood pressure and reduce salt intake.");
+      else if(disease==="heart") adv.push("Do light exercises and follow heart-healthy diet.");
+      else if(disease==="asthma") adv.push("Avoid triggers and keep inhaler ready.");
+      else if(disease==="obesity") adv.push("Follow a balanced diet and increase daily activity.");
+      else if(disease==="arthritis") adv.push("Do gentle exercises and avoid strain.");
+      else if(disease==="kidney") adv.push("Stay hydrated and follow kidney-friendly diet.");
+    } else {
+      if(disease==="diabetes") adv.push("اتبع خطة السكري ومراقبة مستوى السكر.");
+      else if(disease==="hypertension") adv.push("راقب ضغط الدم وقلل من الملح.");
+      else if(disease==="heart") adv.push("قم بتمارين خفيفة واتبع نظام غذائي صحي للقلب.");
+      else if(disease==="asthma") adv.push("تجنب المثيرات واحتفظ باستنشاق الربو.");
+      else if(disease==="obesity") adv.push("اتبع نظام غذائي متوازن وزد النشاط اليومي.");
+      else if(disease==="arthritis") adv.push("قم بتمارين خفيفة وتجنب الإجهاد.");
+      else if(disease==="kidney") adv.push("اشرب ماء كافٍ واتبع نظام غذائي مناسب للكلى.");
+    }
+  }
+
+  tipsDiv.innerHTML = adv.join("<br>");
+}
+</script>
+</body>
+</html>
